@@ -1,0 +1,292 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-surface-light text-tecno-ink dark:bg-surface-dark dark:text-white;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  /* Responsive safety net: long words/URLs wrap instead of widening the page,
+     and a stray wide element can never create a sideways page scroll. */
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Hide the scrollbar on horizontally scrollable tab strips (still scrollable). */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Grid items default to `min-width: auto`, so one wide child (a table) used to
+   stretch the whole grid — and the page — past the screen edge; the phone then
+   zoomed the entire page out. `:where()` keeps specificity at 0 so any explicit
+   min-w-* utility still wins. */
+:where(main .grid) > * {
+  min-width: 0;
+}
+
+/* Phones: wide tables become stacked cards (labels are added by TableCards). */
+@media screen and (max-width: 767px) {
+  .cards-table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .cards-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cards-table tbody {
+    display: block;
+  }
+  .cards-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 0.75rem;
+    padding: 0.875rem 0.75rem;
+  }
+  .cards-table tbody tr > * {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    text-align: start;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+  }
+  .cards-table tbody tr > :first-child,
+  .cards-table tbody tr > :last-child,
+  .cards-table tbody tr > [colspan] {
+    grid-column: 1 / -1;
+  }
+  .cards-table tbody tr > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: rgb(0 0 0 / 0.5);
+  }
+  .dark .cards-table tbody tr > [data-label]::before {
+    color: rgb(255 255 255 / 0.5);
+  }
+}
+
+/* Phones: iOS Safari zooms the whole page when a focused field is < 16px.
+   Keep fields at 16px on small screens so the layout never jumps. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Touch screens: comfortable minimum tap target for buttons. */
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary {
+    min-height: 2.5rem;
+  }
+}
+
+/* Logical-direction-aware focus ring for accessibility */
+:focus-visible {
+  outline: 2px solid #F0B429;
+  outline-offset: 2px;
+}
+
+.card {
+  @apply rounded-card border border-black/5 bg-white shadow-card dark:border-white/10 dark:bg-surface-dark-muted;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-lg bg-tecno-gold px-4 py-2 font-semibold text-tecno-ink transition hover:bg-tecno-gold-dark focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.input {
+  @apply w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-tecno-gold dark:border-white/10 dark:bg-surface-dark-muted dark:text-white;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-lg border border-black/10 px-4 py-2 text-sm font-medium transition hover:bg-black/5 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5;
+}
+
+.label {
+  @apply text-sm font-medium;
+}
+
+/* Print styles for invoices, receipts and student cards (§31, §9) */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Student barcode sticker (spec §6): page size, orientation and margins come
+     from the browser's print dialog / printer settings, NOT from the app.
+     No fixed height and no forced @page rule, so nothing gets clipped. */
+  .student-sticker {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 1mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    container-type: inline-size;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    page-break-after: avoid;
+  }
+  /* Everything inside is sized relative to the sticker's width (cqw), so the
+     content shrinks/grows with the paper size and always fits on ONE page. */
+  .student-sticker p {
+    font-size: 7cqw !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  .student-sticker figure {
+    padding: 0 !important;
+    margin: 1cqw 0 0 !important;
+  }
+  .student-sticker svg {
+    height: 20cqw !important;
+  }
+  .student-sticker figcaption {
+    font-size: 6cqw !important;
+    margin-top: 1cqw !important;
+    letter-spacing: 0.2em !important;
+  }
+  html:has(.student-sticker),
+  html:has(.student-sticker) body,
+  html:has(.student-sticker) main {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Thermal receipt layout (spec §19).
+     The old fixed `width: 80mm` was WIDER than the printable area of the roll
+     (~72mm on most POS80 drivers), so in RTL the overflow was cut off on the
+     left edge. Now the receipt simply fills whatever page width the driver
+     gives us, and everything inside wraps instead of overflowing. */
+  .print-receipt {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 2mm 3mm !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  .print-receipt * {
+    color: #000 !important;
+    opacity: 1 !important;
+    font-weight: 700;
+    border-color: #000 !important;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .print-receipt dl > div {
+    gap: 2mm;
+  }
+  .print-receipt dt {
+    flex: 0 0 auto;
+  }
+  .print-receipt dd {
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .print-receipt img {
+    max-width: 100% !important;
+  }
+  html:has(.print-receipt),
+  html:has(.print-receipt) body,
+  html:has(.print-receipt) main,
+  html:has(.print-receipt) .flex {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+  }
+}
+
+/* Lesson report (Stage 2): readable black-on-white paper output even when the
+   app is in dark mode. Scoped to .print-report so nothing else is affected. */
+@media print {
+  .print-report,
+  .print-report * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #888 !important;
+  }
+  .print-report .card {
+    border: none !important;
+  }
+  .print-report table {
+    break-inside: auto;
+  }
+  .print-report tr {
+    break-inside: avoid;
+  }
+  .print-report section {
+    break-inside: avoid-page;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* Parent page motion */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes spin-ring { to { transform: rotate(360deg); } }
+.rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+h1.rise { animation-delay: .12s; }
+p.rise { animation-delay: .2s; }
+section.rise { animation-delay: .3s; }
+div.rise ~ .rise, main > div.rise { animation-delay: .45s; }
+header > div.rise { animation-delay: 0s; }
+.ring-spin { background: conic-gradient(#F0B429, #FBD980, transparent 65%, #F0B429); animation: spin-ring 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .rise, .ring-spin { animation: none; } }
